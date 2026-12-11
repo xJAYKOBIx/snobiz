@@ -29,7 +29,7 @@ the top explaining what to do.
 
 | File | What's in it |
 |------|-------------|
-| `content/site.js` | Phone, email, address, hours, slogan, your story, social links, the announcement bar at the top, the Order Ahead link |
+| `content/site.js` | Phone, email, address, hours, slogan, your story, social links, the announcement bar at the top |
 | `content/menu.js` | Menu items, prices, flavors, toppings |
 | `content/schedule.js` | Where you'll be and when (flea market season + festivals and events) |
 | `content/reviews.js` | The reviews shown on the site |
@@ -51,10 +51,6 @@ red ❌ next to your change (from the automatic content checker), and you or the
 - **"Find us today / Next stop"**: the top of the page automatically shows where Sno Biz is today,
   or where it'll be next, based on the schedule.
 - **Menu with tabs**, a searchable **flavor wall** (with sugar-free and dye-free tags), and toppings.
-- **Order Ahead** buttons (header, top of page, menu, and a floating button on phones) that send
-  customers to his online ordering page, so they can order and pay while standing in line and skip
-  the cashier. They stay hidden until a link is pasted into `ordering.link` in `content/site.js`.
-  Works with Square, Clover, Toast or any system that gives you an ordering link.
 - **Hand-picked reviews**: you choose exactly which reviews appear. When you're ready for a live
   Google reviews widget, paste its code into `content/reviews.js` and switch `mode` to `"widget"`.
 - **Schedule** that hides past dates by itself, with one entry for a whole flea market season.
