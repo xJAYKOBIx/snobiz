@@ -17,10 +17,20 @@
   <link rel="icon" type="image/png" href="assets/images/favicon.png" />
   <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png" />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Fonts are stored with the site (faster, and no outside requests) -->
+  <link rel="preload" href="assets/fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/images/photos/truck-crowd.webp" as="image" type="image/webp" fetchpriority="high" />
   <link rel="stylesheet" href="assets/css/styles.css" />
+
+  <!-- CONTENT FILES: edit these to change the website -->
+  <script defer src="content/site.js"></script>
+  <script defer src="content/menu.js"></script>
+  <script defer src="content/schedule.js"></script>
+  <script defer src="content/reviews.js"></script>
+  <script defer src="content/gallery.js"></script>
+  <!-- The engine that turns the content files into the page (rarely needs changes) -->
+  <script defer src="assets/js/main.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -30,7 +40,7 @@
 
   <header class="site-header">
     <div class="container header-inner">
-      <a href="#top" class="brand" aria-label="Sno Biz home">
+      <a href="#top" class="brand">
         <picture>
           <source srcset="assets/images/logo.webp" type="image/webp" />
           <img src="assets/images/logo.png" alt="Sno Biz penguin logo" width="44" height="60" />
@@ -70,9 +80,10 @@
           <div id="now-card" class="now-card" hidden></div>
         </div>
         <div class="hero-art">
-          <div class="hero-photo">
-            <img src="assets/images/photos/truck-crowd.jpg" alt="Customers lined up at a colorful Sno Biz trailer" width="683" height="683" />
-          </div>
+          <picture class="hero-photo">
+            <source srcset="assets/images/photos/truck-crowd.webp" type="image/webp" />
+            <img src="assets/images/photos/truck-crowd.jpg" alt="Customers lined up at a colorful Sno Biz trailer" width="600" height="600" fetchpriority="high" />
+          </picture>
           <picture class="hero-logo">
             <source srcset="assets/images/logo.webp" type="image/webp" />
             <img src="assets/images/logo.png" alt="" width="200" height="272" />
@@ -236,13 +247,5 @@
     <div class="noscript">Sno Biz of Sevier County · Great Smokies Flea Market, 220 W Dumplin Valley Rd, Kodak, TN 37764 · 865-896-8477</div>
   </noscript>
 
-  <!-- CONTENT FILES: edit these to change the website -->
-  <script src="content/site.js"></script>
-  <script src="content/menu.js"></script>
-  <script src="content/schedule.js"></script>
-  <script src="content/reviews.js"></script>
-  <script src="content/gallery.js"></script>
-  <!-- The engine that turns the content files into the page (rarely needs changes) -->
-  <script src="assets/js/main.js"></script>
 </body>
 </html>
