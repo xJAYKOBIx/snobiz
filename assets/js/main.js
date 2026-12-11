@@ -80,6 +80,22 @@
   $all(".js-email").forEach(function (a) { a.href = "mailto:" + (site.email || ""); });
   var yearEl = $("#year"); if (yearEl) yearEl.textContent = new Date().getFullYear();
 
+  /* ---------- order ahead ---------- */
+  // Buttons only appear when site.ordering.show is true AND a link is set.
+  var ord = site.ordering || {};
+  if (ord.show !== false && ord.link) {
+    $all(".js-order").forEach(function (a) {
+      a.href = ord.link;
+      if (ord.buttonText) a.textContent = ord.buttonText;
+      a.hidden = false;
+    });
+    $all(".js-order-note").forEach(function (el) { el.textContent = ord.note || ""; });
+    var ob = $("#order-banner"); if (ob) ob.hidden = false;
+    // Order Ahead becomes the main header button; Book Us becomes a plain link.
+    $all(".js-book-link").forEach(function (a) { a.classList.remove("nav-cta"); });
+    document.body.classList.add("has-ordering");
+  }
+
   /* ---------- announcement ---------- */
   var ann = site.announcement;
   var annEl = $("#announcement");

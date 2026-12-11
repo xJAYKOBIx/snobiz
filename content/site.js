@@ -26,6 +26,19 @@ window.SNOBIZ.site = {
     link: "#schedule", // where the bar links to (use "" for no link)
   },
 
+  // ---- Order ahead (online ordering) ---------------------------------
+  // Customers order & pay on their phone, then grab it at the window.
+  // Paste the ordering page link from your card system (Square, Clover,
+  // Toast...) into link. The "Order Ahead" buttons only appear once
+  // there's a link here AND show is true. Set show to false to pause
+  // (for example on days you're closed or at a private event).
+  ordering: {
+    show: true,
+    link: "",
+    buttonText: "Order Ahead",
+    note: "Skip the line! Order and pay on your phone, and we'll call your name when it's ready at the window.",
+  },
+
   // ---- Contact --------------------------------------------------------
   phone: "865-896-8477",
   email: "bschmidt@snobiztn.com",

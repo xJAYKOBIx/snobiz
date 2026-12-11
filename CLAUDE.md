@@ -17,7 +17,7 @@ keep everything else exactly as it is, and explain what you changed in one or tw
 
 | To change…                                   | Edit this file                 |
 |----------------------------------------------|--------------------------------|
-| Phone, email, address, hours, slogan, story, social links, top announcement bar, "Book us" text | `content/site.js` |
+| Phone, email, address, hours, slogan, story, social links, top announcement bar, "Book us" text, Order Ahead link (`ordering`) | `content/site.js` |
 | Menu items, prices, categories, flavors, toppings | `content/menu.js`          |
 | Dates and places (flea market season, festivals, schools) | `content/schedule.js` |
 | Reviews shown, star rating, live review widget | `content/reviews.js`         |
