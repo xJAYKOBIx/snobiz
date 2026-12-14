@@ -29,8 +29,11 @@
   <script defer src="content/schedule.js"></script>
   <script defer src="content/reviews.js"></script>
   <script defer src="content/gallery.js"></script>
+  <script defer src="content/game.js"></script>
   <!-- The engine that turns the content files into the page (rarely needs changes) -->
   <script defer src="assets/js/main.js"></script>
+  <!-- The hockey shootout game in the banner (settings in content/game.js) -->
+  <script defer src="assets/js/shootout.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -79,6 +82,7 @@
           </div>
           <div id="now-card" class="now-card" hidden></div>
         </div>
+        <!-- The shootout game (content/game.js) adds its rink and "Take a shot!" button here -->
         <div class="hero-art">
           <picture class="hero-photo">
             <source srcset="assets/images/photos/truck-crowd.webp" type="image/webp" />

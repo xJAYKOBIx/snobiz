@@ -6,7 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const files = ["site", "menu", "schedule", "reviews", "gallery"];
+const files = ["site", "menu", "schedule", "reviews", "gallery", "game"];
 const ctx = { window: {} };
 vm.createContext(ctx);
 const problems = [];
@@ -23,7 +23,7 @@ for (const f of files) {
   if (!ctx.window.SNOBIZ || !ctx.window.SNOBIZ[f]) warn(`content/${f}.js didn't set window.SNOBIZ.${f}`);
 }
 
-const { site, menu, schedule, reviews, gallery } = ctx.window.SNOBIZ;
+const { site, menu, schedule, reviews, gallery, game } = ctx.window.SNOBIZ;
 const exists = (rel) => fs.existsSync(path.join(root, rel));
 const isDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s || "") && !isNaN(new Date(s));
 
@@ -50,6 +50,12 @@ for (const r of reviews.items || []) {
 }
 for (const g of gallery || []) {
   if (!exists(`assets/images/photos/${g.file}`)) warn(`gallery.js: photo not found: assets/images/photos/${g.file}`);
+}
+if (game && game.show !== false) {
+  const shots = Number(game.shots), toWin = Number(game.goalsToWin);
+  if (!(shots >= 1 && shots <= 6)) warn("game.js: shots should be a number from 1 to 6");
+  if (!(toWin >= 1 && toWin <= shots)) warn("game.js: goalsToWin should be a number from 1 up to the number of shots");
+  if (game.prize && game.prize.show !== false && !String(game.prize.code || "").trim()) warn("game.js: the prize is turned on but has no code");
 }
 
 if (problems.length) {

@@ -22,6 +22,7 @@ keep everything else exactly as it is, and explain what you changed in one or tw
 | Dates and places (flea market season, festivals, schools) | `content/schedule.js` |
 | Reviews shown, star rating, live review widget | `content/reviews.js`         |
 | Photo gallery                                | `content/gallery.js` + `assets/images/photos/` |
+| Hockey shootout game in the banner (prize code, jersey number, shots, wording) | `content/game.js` (engine: `assets/js/shootout.js`) |
 | Colors and fonts                             | top of `assets/css/styles.css` (the `:root` block) |
 | Page layout / adding a whole new section     | `index.html` (+ `assets/js/main.js` if it needs data) |
 

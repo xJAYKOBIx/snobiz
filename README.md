@@ -34,6 +34,7 @@ the top explaining what to do.
 | `content/schedule.js` | Where you'll be and when (flea market season + festivals and events) |
 | `content/reviews.js` | The reviews shown on the site |
 | `content/gallery.js` | The photo gallery |
+| `content/game.js` | The hockey shootout game in the banner: prize code, jersey number, number of shots |
 
 To edit on GitHub: open the file, click the ✏️ pencil, make your change, then click
 **Commit changes**. Done. Old schedule dates disappear from the site on their own.
