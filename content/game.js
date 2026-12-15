@@ -1,12 +1,12 @@
 /* =====================================================================
    SHOOTOUT GAME — the little hockey game in the top banner.
    ---------------------------------------------------------------------
-   Visitors tap "Take a shot!" on the banner photo. They get 5 shots at
-   the net, and the Sno Biz penguin plays goalie. Swiping aims the puck
-   (the direction of the swipe) and sets how hard it goes (the speed of
-   the swipe). Every goal knocks an ice cream scoop off the penguin's
-   head. Score enough goals and the visitor gets a code to show at the
-   window.
+   Visitors tap "Take a shot!" on the banner photo. They get 5 shots,
+   slapping scoops of ice cream at the net while the Sno Biz penguin
+   plays goalie. Swiping aims the scoop (the direction of the swipe) and
+   sets how hard it goes (the speed of the swipe). A goal splats in the
+   net, and every save gets the penguin splattered with ice cream.
+   Score enough goals and the visitor gets a code to show at the window.
 
    Change anything between the quotes. Keep the commas and quotes.
    Set show to false to turn the game off completely.
@@ -40,8 +40,8 @@ window.SNOBIZ.game = {
   // What the game says along the way.
   buttonText: "Take a shot!",
   title: "Sno Biz Shootout",
-  intro: "5 shots. Swipe toward the net to shoot. Every goal knocks a scoop off the penguin!",
+  intro: "5 scoops. Swipe toward the net to shoot. Every save gets the penguin splattered!",
   winTitle: "You beat the penguin!",
   loseTitle: "Great saves, penguin!",
-  loseText: "That penguin stood on its head. Shoot again?",
+  loseText: "That penguin is covered in ice cream, but it stood tall. Shoot again?",
 };

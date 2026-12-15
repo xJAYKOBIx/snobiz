@@ -4,10 +4,10 @@
    Settings (prize code, jersey number, number of shots, wording) live in
    content/game.js. You normally DON'T need to edit this file.
 
-   How it plays: swipe toward the net. The direction of the swipe aims
-   the puck and the speed of the swipe sets how hard it goes. The penguin
-   goalie slides back and forth and reacts to each shot. Each goal knocks
-   a scoop of ice cream off the penguin's head.
+   How it plays: you slap-shot scoops of ice cream at the net. The
+   direction of the swipe aims the scoop and the speed of the swipe sets
+   how hard it goes. The penguin goalie slides back and forth and reacts
+   to each shot. A goal splats in the net; a save splats on the penguin.
    All the art is drawn in code: no images, no outside requests.
    ===================================================================== */
 (function () {
@@ -30,8 +30,8 @@
   /* ---------- rink layout (in "rink units": the rink is 400 × 400) ---------- */
   var W = 400, H = 400;
   var NET_L = 110, NET_R = 290, GOAL_Y = 212, CROSS_Y = 126; // net mouth
-  var PLANE_Y = 220;                 // where the penguin stands (puck is checked here)
-  var PUCK_X = 200, PUCK_Y = 358;    // where the puck starts
+  var PLANE_Y = 220;                 // where the penguin stands (each shot is checked here)
+  var START_X = 200, START_Y = 358;    // where each scoop starts
   var PS = 1.1;                      // penguin size
   var PAD_REACH = 28;                // how far the penguin covers either side of its middle
   var FLAVORS = ["#ff8fb8", "#8ee6c4", "#8b5a3c", "#fff1c9", "#5ab8ff", "#c9a2ff"];
@@ -52,11 +52,10 @@
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function lerp(a, b, t) { return a + (b - a) * t; }
   function rand(a, b) { return a + Math.random() * (b - a); }
-  function puckR(y) { return lerp(7, 20, clamp((y - 170) / (PUCK_Y - 170), 0, 1.15)); }
-  function scoopY(i) { return PLANE_Y + 2 + (-134 - i * 13) * PS; }
+  function sizeAt(y) { return lerp(7, 20, clamp((y - 170) / (START_Y - 170), 0, 1.15)); }
 
   /* ---------- page parts ---------- */
-  var PUCK_ICON = '<svg aria-hidden="true" viewBox="0 0 24 24"><ellipse cx="12" cy="15" rx="9" ry="4.5"/><path d="M3 11v4c0 2.5 4 4.5 9 4.5s9-2 9-4.5v-4c0 2.5-4 4.5-9 4.5s-9-2-9-4.5z" opacity=".55"/><ellipse cx="12" cy="11" rx="9" ry="4.5"/></svg>';
+  var SCOOP_ICON = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 13h10l-5 10z" opacity=".6"/><path d="M4.5 12.5a7.5 7.5 0 0115 0c0 .8-.6 1.3-1.3 1.3-.6 0-1 .5-1.2 1.1-.2.6-.7 1-1.3 1s-1.1-.4-1.3-1c-.2-.6-.7-1-1.4-1s-1.2.4-1.4 1c-.2.6-.7 1-1.3 1s-1.1-.4-1.3-1c-.2-.6-.6-1.1-1.2-1.1-.7 0-1.3-.5-1.3-1.3z"/></svg>';
 
   var rink = el("div", "rink");
   rink.hidden = true;
@@ -81,7 +80,7 @@
   if (!G.rinkFirst) rink.appendChild(closeBtn);
   art.appendChild(rink);
 
-  var launch = el("button", "rink-launch", PUCK_ICON + "<span>" + esc(G.buttonText || "Take a shot!") + "</span>");
+  var launch = el("button", "rink-launch", SCOOP_ICON + "<span>" + esc(G.buttonText || "Take a shot!") + "</span>");
   launch.type = "button";
   if (!G.rinkFirst) art.appendChild(launch);
 
@@ -98,15 +97,20 @@
   function newGame() {
     S = {
       mode: "aim", shot: 0, goals: 0, results: [], t: S ? S.t : 0,
-      scoops: FLAVORS.slice(0, SHOTS),
       gx: 200, gv: 0, lean: 0, wobble: 0, pose: "", poseT: 0, w: rand(1.6, 2.1),
-      puck: { x: PUCK_X, y: PUCK_Y, vx: 0, vy: 0, state: "rest", fade: 1 },
+      ball: newBall(0),
+      pSplats: [], wSplats: [],
       shotT: 0, react: 0, guess: 200, gspeed: 0, betweenT: 0,
       drag: null, aimX: null, keyAim: 200, usingKeys: false,
-      fx: [], flying: [], splats: [], bits: [], light: 0, ripple: 0, rippleX: 200, kick: 0,
+      fx: [], bits: [], light: 0, ripple: 0, rippleX: 200, kick: 0,
       hint: 1,
     };
     renderHud();
+  }
+
+  // The scoop being shot. h = how high it is off the ice.
+  function newBall(n) {
+    return { x: START_X, y: START_Y, vx: 0, vy: 0, h: 0, arc: 0, state: "rest", fade: 1, color: FLAVORS[n % FLAVORS.length] };
   }
 
   function renderHud() {
@@ -307,12 +311,6 @@
     c.rotate(S.lean + oops * Math.sin(S.t * 18) * 0.05);
     c.scale(PS, PS);
 
-    // scoops of ice cream stacked on the penguin's head (top one first)
-    for (var i = S.scoops.length - 1; i >= 0; i--) {
-      var sway = reduceMotion ? 0 : (Math.sin(S.t * 10 + i) * S.wobble * (i + 1) * 1.6 - S.gv * 0.004 * i);
-      drawScoop(c, sway, -134 - i * 13 + breathe, 13, S.scoops[i]);
-    }
-
     // skates
     c.fillStyle = "#10233f";
     roundRect(c, -27, -8, 22, 7, 3); c.fill();
@@ -390,21 +388,49 @@
       c.fillStyle = "#d6006b";
       c.beginPath(); c.moveTo(-5, hy + 9); c.lineTo(5, hy + 9); c.lineTo(0, hy + 13 + oops * 4); c.closePath(); c.fill();
     }
+    // ice cream splattered all over the penguin from its saves
+    S.pSplats.forEach(function (sp) { drawSplat(c, sp, breathe); });
     c.restore();
   }
 
-  function drawPuck(c, x, y, alpha) {
-    var r = puckR(y);
-    c.globalAlpha = alpha;
-    c.fillStyle = "rgba(16,35,63,.25)";
-    c.beginPath(); c.ellipse(x + r * 0.15, y + r * 0.42, r * 1.05, r * 0.42, 0, 0, Math.PI * 2); c.fill();
-    c.fillStyle = "#0b0d16";
-    c.beginPath(); c.ellipse(x, y + r * 0.12, r, r * 0.45, 0, 0, Math.PI * 2); c.fill();
-    c.fillRect(x - r, y - r * 0.12, r * 2, r * 0.24);
-    c.fillStyle = "#2a2f45";
-    c.beginPath(); c.ellipse(x, y - r * 0.12, r, r * 0.45, 0, 0, Math.PI * 2); c.fill();
-    c.fillStyle = "rgba(255,255,255,.18)";
-    c.beginPath(); c.ellipse(x - r * 0.25, y - r * 0.2, r * 0.45, r * 0.15, 0, 0, Math.PI * 2); c.fill();
+  // A splat of ice cream on something upright (the penguin, the net, the boards).
+  function makeSplat(x, y, r, color) {
+    var blobs = [], drips = [];
+    for (var i = 0; i < 7; i++) {
+      var a = (i / 7) * Math.PI * 2 + rand(-0.3, 0.3), d = r * rand(0.75, 1.15);
+      blobs.push([Math.cos(a) * d, Math.sin(a) * d * 0.85, r * rand(0.28, 0.5)]);
+    }
+    for (var k = 0; k < 3; k++) drips.push([rand(-r * 0.7, r * 0.7), r * rand(0.6, 1.4), r * rand(0.16, 0.26)]);
+    return { x: x, y: y, r: r, color: color, blobs: blobs, drips: drips, age: 0 };
+  }
+  function drawSplat(c, sp, dy) {
+    var y = sp.y + (dy || 0), grow = Math.min(1, sp.age * 8), drip = Math.min(1, sp.age * 0.8);
+    c.fillStyle = sp.color;
+    c.beginPath(); c.arc(sp.x, y, sp.r * 0.8 * grow, 0, Math.PI * 2); c.fill();
+    sp.blobs.forEach(function (b) {
+      c.beginPath(); c.arc(sp.x + b[0] * grow, y + b[1] * grow, b[2] * grow, 0, Math.PI * 2); c.fill();
+    });
+    sp.drips.forEach(function (d) {
+      var len = d[1] * drip;
+      c.fillRect(sp.x + d[0] - d[2], y, d[2] * 2, len);
+      c.beginPath(); c.arc(sp.x + d[0], y + len, d[2] * 1.15, 0, Math.PI * 2); c.fill();
+    });
+    c.fillStyle = "rgba(255,255,255,.45)";
+    c.beginPath(); c.ellipse(sp.x - sp.r * 0.3, y - sp.r * 0.3, sp.r * 0.28 * grow, sp.r * 0.16 * grow, -0.5, 0, Math.PI * 2); c.fill();
+  }
+
+  // The scoop of ice cream you're shooting, with its shadow on the ice.
+  function drawBall(c, b) {
+    if (b.fade <= 0) return;
+    var r = sizeAt(b.y) * 0.9;
+    c.globalAlpha = b.fade;
+    c.fillStyle = "rgba(16,35,63," + (0.25 - Math.min(0.15, b.h / 600)) + ")";
+    c.beginPath(); c.ellipse(b.x, b.y + r * 0.55, r * (1 - Math.min(0.4, b.h / 250)), r * 0.35, 0, 0, Math.PI * 2); c.fill();
+    c.save();
+    c.translate(b.x, b.y - b.h);
+    if (b.state === "fly" && !reduceMotion) c.rotate(S.shotT * 9);
+    drawScoop(c, 0, 0, r, b.color);
+    c.restore();
     c.globalAlpha = 1;
   }
 
@@ -415,7 +441,7 @@
     var dy = S.drag ? 8 : 0;
     var lift = Math.sin(k * Math.PI) * 30;
     c.save();
-    c.globalAlpha = S.puck.state === "rest" || k > 0 ? 1 : 0.9;
+    c.globalAlpha = S.ball.state === "rest" || k > 0 ? 1 : 0.9;
     c.translate(dx, dy - lift);
     c.lineCap = "round";
     c.strokeStyle = "#8a5a2b"; c.lineWidth = 12;
@@ -438,7 +464,7 @@
     c.lineWidth = 3;
     c.setLineDash([2, 9]);
     c.lineCap = "round";
-    c.beginPath(); c.moveTo(PUCK_X, PUCK_Y - 14); c.lineTo(tx, y1); c.stroke();
+    c.beginPath(); c.moveTo(START_X, START_Y - 14); c.lineTo(tx, y1); c.stroke();
     c.setLineDash([]);
     c.strokeStyle = "rgba(214,0,107,.9)";
     c.lineWidth = 2.5;
@@ -462,19 +488,6 @@
   }
 
   function drawFx(c) {
-    S.splats.forEach(function (s) {
-      c.fillStyle = s.color;
-      c.globalAlpha = 0.9;
-      c.beginPath(); c.ellipse(s.x, s.y, s.r * 1.5, s.r * 0.55, 0, 0, Math.PI * 2); c.fill();
-      c.beginPath(); c.ellipse(s.x - s.r, s.y + 2, s.r * 0.5, s.r * 0.3, 0, 0, Math.PI * 2); c.fill();
-      c.beginPath(); c.ellipse(s.x + s.r * 1.1, s.y - 1, s.r * 0.4, s.r * 0.25, 0, 0, Math.PI * 2); c.fill();
-      c.globalAlpha = 1;
-    });
-    S.flying.forEach(function (f) {
-      c.save(); c.translate(f.x, f.y); c.rotate(f.rot);
-      drawScoop(c, 0, 0, 13 * PS, f.color);
-      c.restore();
-    });
     S.bits.forEach(function (b) {
       c.fillStyle = b.color;
       c.save(); c.translate(b.x, b.y); c.rotate(b.rot);
@@ -503,14 +516,16 @@
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     drawGoalLight(ctx);
     drawNetBack(ctx);
-    var p = S.puck;
+    S.wSplats.forEach(function (sp) { if (!sp.front) drawSplat(ctx, sp); });
+    var p = S.ball;
     var behind = p.y < PLANE_Y && p.state !== "rest";
-    if (behind) drawPuck(ctx, p.x, p.y, p.fade);
+    if (behind) drawBall(ctx, p);
     drawNetFront(ctx);
+    S.wSplats.forEach(function (sp) { if (sp.front) drawSplat(ctx, sp); });
     drawPenguin(ctx);
     drawFx(ctx);
     if (S.mode === "aim") drawAim(ctx);
-    if (!behind) drawPuck(ctx, p.x, p.y, p.fade);
+    if (!behind) drawBall(ctx, p);
     drawStick(ctx);
     drawHint(ctx);
   }
@@ -530,7 +545,7 @@
   function readSwipe(d) {
     var dx = d.x - d.sx, dy = d.y - d.sy;
     if (dy > -14 || Math.abs(dx) > -dy * 2.2) return null;
-    var tx = clamp(PUCK_X + (dx / -dy) * (PUCK_Y - PLANE_Y), 20, 380);
+    var tx = clamp(START_X + (dx / -dy) * (START_Y - PLANE_Y), 20, 380);
     // speed = distance covered in the last ~120 ms of the swipe
     var pts = d.pts, last = pts[pts.length - 1], first = pts[0];
     for (var i = pts.length - 1; i >= 0; i--) { first = pts[i]; if (last.t - pts[i].t > 120) break; }
@@ -541,10 +556,11 @@
 
   function shoot(tx, power) {
     var speed = clamp(220 + power * 480, 280, 760);
-    var vx = tx - PUCK_X, vy = PLANE_Y - PUCK_Y, len = Math.hypot(vx, vy);
-    S.puck.vx = (vx / len) * speed;
-    S.puck.vy = (vy / len) * speed;
-    S.puck.state = "fly";
+    var vx = tx - START_X, vy = PLANE_Y - START_Y, len = Math.hypot(vx, vy);
+    S.ball.vx = (vx / len) * speed;
+    S.ball.vy = (vy / len) * speed;
+    S.ball.state = "fly";
+    S.ball.arc = rand(60, 170);   // how high the scoop flies (so it can hit pads, jersey or face)
     S.mode = "flight";
     S.shotT = 0;
     S.kick = 1;
@@ -558,7 +574,9 @@
   }
 
   function resolve(kind) {
-    var p = S.puck;
+    var p = S.ball;
+    var hy = PLANE_Y - p.h;          // where the scoop is on screen when it gets there
+    var r = sizeAt(PLANE_Y) * 0.9;
     S.shot++;
     if (kind === "goal") {
       S.goals++;
@@ -569,39 +587,32 @@
       S.rippleX = p.x;
       S.pose = "goal"; S.poseT = 0;
       say("GOAL!", "#ffd23f", 200, PLANE_Y + 40, 54);
-      knockScoop();
       live.textContent = "Goal! " + S.goals + " goals on " + S.shot + " shots.";
     } else {
       S.results.push(false);
       if (kind === "save") {
-        p.vy = Math.abs(p.vy) * 0.35;
-        p.vx = (p.x - S.gx) * 5 + rand(-60, 60);
+        // splat! right on the penguin, wherever the scoop hit
+        S.pSplats.push(makeSplat((p.x - S.gx) / PS, -(p.h + 4) / PS, r * 1.7, p.color));
         S.pose = "save"; S.poseT = 0;
         S.wobble = 1;
-        say(["SAVE!", "STOPPED!", "DENIED!"][S.shot % 3], "#ffffff");
+        p.fade = 0; p.state = "gone";
+        burst(p.x, hy, p.color, 12);
+        say(["SPLAT!", "SAVE!", "DENIED!", "BRAIN FREEZE!", "STOPPED!", "SAVE!"][(S.shot - 1) % 6], "#ffffff");
       } else if (kind === "post") {
-        p.vy = Math.abs(p.vy) * 0.45;
-        p.vx = -p.vx * 0.6;
+        S.wSplats.push(makeSplat(p.x < 200 ? NET_L : NET_R, hy, r, p.color));
+        S.wSplats[S.wSplats.length - 1].front = true;
+        p.fade = 0; p.state = "gone";
+        burst(p.x, hy, p.color, 10);
         S.wobble = 1.4;
         say("DING!", "#ffd23f");
       } else {
+        p.state = "wide";
         say("WIDE!", "#ffffff");
       }
       live.textContent = "No goal. " + S.goals + " goals on " + S.shot + " shots.";
-      if (kind === "wide") p.state = "wide"; else p.state = "bounce";
     }
     S.betweenT = 1.25;
     renderHud();
-  }
-
-  function knockScoop() {
-    if (!S.scoops.length) return;
-    var color = S.scoops.pop();
-    var i = S.scoops.length;
-    S.flying.push({
-      x: S.gx, y: scoopY(i), vx: (Math.random() < 0.5 ? -1 : 1) * rand(70, 150), vy: rand(-260, -200),
-      rot: 0, vr: rand(-6, 6), color: color, land: rand(PLANE_Y + 28, PLANE_Y + 95),
-    });
   }
 
   function burst(x, y, color, n) {
@@ -613,7 +624,7 @@
 
   function updateGoalie(dt) {
     var target, maxV;
-    if (S.mode === "flight" && S.puck.state === "fly") {
+    if (S.mode === "flight" && S.ball.state === "fly") {
       if (S.shotT > S.react) { target = S.guess; maxV = S.gspeed; }
       else { target = S.gx; maxV = 0; }
     } else if (S.mode === "flight") {
@@ -642,48 +653,52 @@
 
     updateGoalie(dt);
 
-    var p = S.puck;
+    var p = S.ball;
     if (S.mode === "flight") {
       S.shotT += dt;
       var py = p.y;
       p.x += p.vx * dt;
       p.y += p.vy * dt;
+      if (p.state === "fly") {
+        // the scoop arcs up through the air on its way to the net
+        var prog = clamp((START_Y - p.y) / (START_Y - PLANE_Y), 0, 1);
+        p.h = Math.sin(prog * Math.PI * 0.75) * p.arc;
+      }
       if (p.state === "fly" && p.y <= PLANE_Y) {
         // reached the penguin: what happened?
         var t = (py - PLANE_Y) / (py - p.y);
         var x = lerp(p.x - p.vx * dt, p.x, t);
-        var r = puckR(PLANE_Y) * 0.6;
+        var r = sizeAt(PLANE_Y) * 0.5;
         if (x < NET_L - 6 || x > NET_R + 6) resolve("wide");
         else if (Math.abs(x - NET_L) < 6 || Math.abs(x - NET_R) < 6) resolve("post");
         else if (Math.abs(x - S.gx) < PAD_REACH + r) resolve("save");
         else resolve("goal");
       } else if (p.state === "in") {
-        p.vx *= Math.pow(0.02, dt); p.vy *= Math.pow(0.02, dt);
-        if (p.y < GOAL_Y - 22) { p.y = GOAL_Y - 22; p.vy = 0; p.vx *= 0.2; }
-        p.x = clamp(p.x, NET_L + 14, NET_R - 14);
+        // into the back of the net: splat on the mesh
+        p.x = clamp(p.x, NET_L + 16, NET_R - 16);
+        if (p.y < GOAL_Y - 18) {
+          var hit = clamp(p.y - p.h, CROSS_Y + 16, GOAL_Y - 10);
+          S.wSplats.push(makeSplat(p.x, hit, sizeAt(p.y) * 1.5, p.color));
+          burst(p.x, hit, p.color, 8);
+          p.vx = p.vy = 0; p.fade = 0; p.state = "gone";
+        }
       } else if (p.state === "wide") {
-        if (p.y < 62) { p.y = 62; p.vy = Math.abs(p.vy) * 0.3; p.vx *= 0.5; }
-        p.vx *= Math.pow(0.3, dt); p.vy *= Math.pow(0.3, dt);
-      } else if (p.state === "bounce") {
-        p.vx *= Math.pow(0.15, dt); p.vy *= Math.pow(0.15, dt);
-        if (p.x < 15 || p.x > 385) p.vx = -p.vx;
+        // over the boards side: splat on the glass
+        if (p.y < 58 || p.x < 8 || p.x > 392) {
+          var wy = clamp(p.y - p.h, 14, 44);
+          S.wSplats.push(makeSplat(clamp(p.x, 14, 386), wy, sizeAt(p.y) * 1.1, p.color));
+          burst(clamp(p.x, 14, 386), wy, p.color, 8);
+          p.vx = p.vy = 0; p.fade = 0; p.state = "gone";
+        }
       }
       if (p.state !== "fly") {
         S.betweenT -= dt;
-        if (S.betweenT < 0.35) p.fade = Math.max(0, S.betweenT / 0.35);
         if (S.betweenT <= 0) nextShot();
       }
     }
 
-    S.flying = S.flying.filter(function (f) {
-      f.vy += 700 * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.rot += f.vr * dt;
-      if (f.vy > 0 && f.y >= f.land) {
-        S.splats.push({ x: f.x, y: f.land, r: 12, color: f.color });
-        burst(f.x, f.land, f.color, 10);
-        return false;
-      }
-      return true;
-    });
+    S.pSplats.forEach(function (sp) { sp.age += dt; });
+    S.wSplats.forEach(function (sp) { sp.age += dt; });
     S.bits = S.bits.filter(function (b) {
       b.vy += 600 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.rot += b.vr * dt; b.life -= dt;
       return b.life > 0;
@@ -694,13 +709,13 @@
   function nextShot() {
     if (S.shot >= SHOTS) return gameOver();
     S.mode = "aim";
-    S.puck = { x: PUCK_X, y: PUCK_Y, vx: 0, vy: 0, state: "rest", fade: 1 };
+    S.ball = newBall(S.shot);
     setLive(true);
   }
 
   function gameOver() {
     S.mode = "over";
-    S.puck.fade = 0;
+    S.ball.fade = 0;
     setLive(false);
     var won = S.goals >= TO_WIN;
     var kicker = "You scored " + S.goals + " of " + SHOTS;
@@ -730,7 +745,7 @@
   function showIntro() {
     panel.innerHTML = '<div class="rink-card"><p class="rink-kicker">' + esc(G.title || "Shootout") + "</p><h3>Can you beat the penguin?</h3>" +
       '<p class="rink-offer">' + esc(G.intro || "") + "</p>" +
-      '<div class="rink-actions"><button type="button" class="btn btn-primary" data-act="again">' + PUCK_ICON + " Play</button></div></div>";
+      '<div class="rink-actions"><button type="button" class="btn btn-primary" data-act="again">' + SCOOP_ICON + " Play</button></div></div>";
     panel.hidden = false;
     S.mode = "intro";
   }
