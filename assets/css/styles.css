@@ -227,6 +227,45 @@ p { margin: 0 0 1em; }
 .footer-bottom { border-top: 1px solid rgba(255,255,255,.12); margin-top: 36px; padding-top: 18px; font-size: .88rem; }
 .noscript { padding: 1em; text-align: center; background: var(--yellow); }
 
+/* ---------- shootout game in the banner (assets/js/shootout.js) ---------- */
+.rink-launch { position: absolute; right: 4%; bottom: 7%; z-index: 2; display: inline-flex; align-items: center; gap: .45em; font-family: var(--font-display); font-weight: 700; font-size: 1.1rem; color: var(--ink); background: var(--yellow); border: 3px solid #fff; border-radius: 999px; padding: .55em 1.15em; box-shadow: 0 6px 0 #c9a10f, 0 14px 24px rgba(0,0,0,.25); cursor: pointer; animation: puck-pulse 2.4s ease-in-out infinite; }
+.rink-launch svg { width: 1.35em; height: 1.35em; fill: var(--ink); }
+.rink-launch:hover { transform: translateY(-2px); }
+@keyframes puck-pulse { 50% { transform: scale(1.06) rotate(-2deg); } }
+.hero-art.rink-on .hero-photo, .hero-art.rink-on .hero-logo { display: none; }
+.rink { position: relative; aspect-ratio: 1; border-radius: 34px; overflow: hidden; border: 8px solid rgba(255,255,255,.9); box-shadow: 0 30px 60px rgba(0,0,0,.25); background: #e6f3ff; color: var(--ink); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.rink-canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; }
+.rink.is-live .rink-canvas { touch-action: none; cursor: grab; }
+.rink.is-live .rink-canvas:active { cursor: grabbing; }
+.rink-canvas:focus { outline: none; }
+.rink-canvas:focus-visible { outline: 3px solid var(--yellow); outline-offset: -3px; }
+.rink-hud { position: absolute; left: 10px; bottom: 8px; display: flex; align-items: center; gap: 8px; background: rgba(16,35,63,.82); color: #fff; padding: 3px 10px; border-radius: 999px; font-family: var(--font-display); font-weight: 600; font-size: .85rem; pointer-events: none; }
+.rink-hud b { color: var(--yellow); }
+.rink-dots { display: flex; gap: 4px; }
+.rink-dots i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid rgba(255,255,255,.75); }
+.rink-dots i.hit { background: var(--yellow); border-color: var(--yellow); }
+.rink-dots i.miss { background: rgba(255,255,255,.2); border-color: rgba(255,255,255,.3); }
+.rink-close { position: absolute; right: 8px; top: 4px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(16,35,63,.82); color: #fff; font-size: 1.5rem; line-height: 1; cursor: pointer; display: grid; place-items: center; padding: 0 0 3px; }
+.rink-panel { position: absolute; inset: 0; display: grid; place-items: center; padding: 14px; background: rgba(16,35,63,.3); }
+.rink-card { width: 100%; max-width: 300px; background: #fff; border-radius: 22px; padding: 18px 18px 16px; text-align: center; box-shadow: 0 18px 40px rgba(16,35,63,.35); }
+.rink-card h3 { color: var(--blue-dark); font-size: 1.35rem; margin: 0 0 .3em; }
+.rink-kicker { font-family: var(--font-display); text-transform: uppercase; letter-spacing: .1em; font-size: .78rem; font-weight: 600; color: var(--pink); margin: 0 0 .3em; }
+.rink-offer { font-size: .95rem; color: var(--muted); margin: .4em 0 .9em; line-height: 1.4; }
+.rink-code { display: block; width: 100%; margin: .5em 0 .2em; padding: .5em; border: 3px dashed var(--pink-bright); border-radius: 14px; background: #fff6fb; color: var(--pink); font-family: var(--font-display); cursor: pointer; }
+.rink-code span { display: block; font-size: 1.5rem; font-weight: 700; letter-spacing: .06em; }
+.rink-code small { display: block; font-size: .75rem; color: var(--muted); font-family: var(--font-body); font-weight: 700; }
+.rink-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.rink-actions .btn { font-size: .95rem; padding: .6em 1.1em; }
+.rink-actions .btn svg { width: 1.3em; height: 1.3em; }
+.hero .rink-card .btn-ghost { background: #fff; color: var(--ink); border-color: var(--ink); }
+@media (max-width: 420px) {
+  .rink-card { padding: 14px 12px 12px; }
+  .rink-card h3 { font-size: 1.15rem; }
+  .rink-offer { font-size: .88rem; margin-bottom: .7em; }
+  .rink-code span { font-size: 1.25rem; }
+  .rink-launch { font-size: 1rem; }
+}
+
 /* ---------- phones & tablets ---------- */
 @media (max-width: 900px) {
   .hero-inner, .find-grid, .story-grid { grid-template-columns: 1fr; }
